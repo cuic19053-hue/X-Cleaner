@@ -116,20 +116,27 @@ A: 点击 Popup 面板的"导出规则"生成 JSON 文件，发送给他人后�
 ```
 X-Cleaner/
 ├── manifest.json       # Manifest V3 配置
-├── content.js          # 核心过滤引擎（158行）
-├── popup.html          # Popup 面板 UI
-├── popup.js            # Popup 逻辑（关键词管理、统计、导入导出）
+├── content.js          # 核心过滤引擎（297行，五层检测）
+├── popup.html          # Popup 面板 UI（暗色主题）
+├── popup.js            # Popup 逻辑（关键词管理、高级设置、统计、导入导出）
 ├── icons/              # 图标资源（开启/关闭两套）
-│   ├── icon16.png
-│   ├── icon48.png
-│   ├── icon128.png
-│   ├── icon16-off.png
-│   ├── icon48-off.png
-│   └── icon128-off.png
+│   ├── icon16.png / icon16-off.png
+│   ├── icon48.png / icon48-off.png
+│   └── icon128.png / icon128-off.png
 └── README.md
 ```
 
-核心流程：`chrome.storage` 加载配置 → `MutationObserver` 监听 DOM 变化 → `requestAnimationFrame` 防抖 → 正则匹配垃圾特征 → `display:none` 隐藏 → 统计计数持久化。
+核心流程：`chrome.storage` 加载配置 → 五层检测引擎判断 → `MutationObserver` + `rAF` 防抖扫描 → `display:none` 隐藏 → 分类统计持久化。
+
+### 五层检测引擎
+
+| 层级 | 检测方式 | 命中条件 |
+|---|---|---|
+| 1 | 关键词匹配 | 评论文本包含关键词 |
+| 2 | 用户名/显示名检测 | 账号名包含关键词 |
+| 3 | 认证账号跳过 | 蓝V 认证账号直接放行 |
+| 4 | Emoji 密度检测 | 3+ Emoji 或短文本 2+ Emoji |
+| 5 | 外部链接检测 | 2+ 外部链接 |
 
 ## 许可
 
