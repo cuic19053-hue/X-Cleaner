@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X-Cleaner",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "极简、高性能的推特评论区净化引擎，实时拦截垃圾信息。",
   "permissions": [
     "storage"
