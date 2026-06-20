@@ -1,15 +1,4 @@
----
-AIGC:
-    Label: "1"
-    ContentProducer: 001191440300708461136T1XGW3
-    ProduceID: d44e66813499cb9aac773fc80efeadbd_42dddc0a6ce111f1aa625254006c9bbf
-    ReservedCode1: 8UD65np3aLsSi46XQgIPkan1zal51XGYcGw4xgLIV4zewJDKxp3Y7BoSdkZ0aboARSSCxsiUkjO646gKhWqOV87lgPgmBH5Su8+0aX3k2i/XbI6UDxB0CjKhh8/aiBHNNATqjUcVME9Zq2qBwVY3T/ClyfFrPQ39LHrYRp4P1lADMs966zZmRVV4dns=
-    ContentPropagator: 001191440300708461136T1XGW3
-    PropagateID: d44e66813499cb9aac773fc80efeadbd_42dddc0a6ce111f1aa625254006c9bbf
-    ReservedCode2: 8UD65np3aLsSi46XQgIPkan1zal51XGYcGw4xgLIV4zewJDKxp3Y7BoSdkZ0aboARSSCxsiUkjO646gKhWqOV87lgPgmBH5Su8+0aX3k2i/XbI6UDxB0CjKhh8/aiBHNNATqjUcVME9Zq2qBwVY3T/ClyfFrPQ39LHrYRp4P1lADMs966zZmRVV4dns=
----
-
-# X-Cleaner 🧹
+# X-Cleaner
 
 > 极简、高性能的推特 (X.com) 智能净化引擎。
 

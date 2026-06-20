@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>X-Cleaner - 净化后</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #e7e9ea;
+    padding: 20px 0;
+  }
+  .container {
+    width: 600px;
+    background: #000;
+    border: 1px solid #2f3336;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  /* 顶部栏 */
+  .header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2f3336;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(12px);
+  }
+  .header-back {
+    width: 20px; height: 20px;
+    border-left: 2px solid #e7e9ea;
+    border-bottom: 2px solid #e7e9ea;
+    transform: rotate(45deg);
+    margin-top: -4px;
+  }
+  .header-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  /* 原帖 */
+  .original-post {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2f3336;
+  }
+  .post-author-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .avatar-blue { background: #1d9bf0; color: #fff; }
+  .avatar-green { background: #00ba7c; color: #fff; }
+  .avatar-orange { background: #f59e0b; color: #fff; }
+  .avatar-purple { background: #8b5cf6; color: #fff; }
+  .avatar-pink { background: #ec4899; color: #fff; }
+  .avatar-red { background: #ef4444; color: #fff; }
+  .avatar-teal { background: #14b8a6; color: #fff; }
+  .author-info { flex: 1; }
+  .author-name { font-weight: 700; font-size: 15px; }
+  .author-handle { color: #71767b; font-size: 14px; }
+  .post-text { font-size: 15px; line-height: 20px; margin-top: 8px; }
+  .post-actions {
+    display: flex;
+    gap: 4px;
+    color: #71767b;
+    font-size: 13px;
+    margin-top: 12px;
+    padding-bottom: 4px;
+  }
+  .post-actions span { margin-right: 4px; }
+  .post-actions strong { color: #e7e9ea; }
+  /* 分隔 */
+  .reply-header {
+    padding: 8px 16px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e7e9ea;
+    border-bottom: 1px solid #2f3336;
+  }
+  /* 过滤提示条 */
+  .filter-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(29, 155, 240, 0.08);
+    border-bottom: 1px solid rgba(29, 155, 240, 0.2);
+    font-size: 13px;
+    color: #1d9bf0;
+  }
+  .filter-banner-icon {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+  }
+  .filter-banner-text { font-weight: 600; }
+  .filter-banner-sub { color: #71767b; font-size: 12px; margin-left: auto; }
+  /* 评论 */
+  .comment {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2f3336;
+    transition: background 0.2s;
+  }
+  .comment:hover { background: rgba(255,255,255,0.03); }
+  .comment-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .comment-body { flex: 1; }
+  .comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .comment-name { font-weight: 700; }
+  .comment-handle { color: #71767b; }
+  .comment-time { color: #71767b; }
+  .comment-dot { color: #71767b; font-size: 12px; }
+  .comment-text {
+    font-size: 15px;
+    line-height: 20px;
+    margin-top: 2px;
+  }
+  .comment-actions {
+    display: flex;
+    gap: 48px;
+    margin-top: 12px;
+    padding-left: 0;
+  }
+  .action-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #71767b;
+    font-size: 13px;
+  }
+  .action-icon {
+    width: 18px; height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 垃圾评论隐藏 */
+  .comment.spam {
+    display: none;
+  }
+  /* SVG 图标 */
+  .icon-svg { fill: #71767b; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 顶部栏 -->
+  <div class="header">
+    <div class="header-back"></div>
+    <div class="header-title">帖子</div>
+  </div>
+
+  <!-- 原帖 -->
+  <div class="original-post">
+    <div class="post-author-row">
+      <div class="avatar avatar-blue">技</div>
+      <div class="author-info">
+        <div class="author-name">技术小王</div>
+        <div class="author-handle">@tech_wang_cn</div>
+      </div>
+    </div>
+    <div class="post-text">刚升级到 Vue 3.5，响应式性能提升明显，Reactive Props 解构终于稳定了，开发体验大幅提升！推荐大家尽快升级 🚀</div>
+    <div class="post-actions">
+      <span>下午 3:42</span>
+      <span>·</span>
+      <span>2026年6月20日</span>
+      <span>·</span>
+      <strong>12.4K</strong> 次查看
+    </div>
+  </div>
+
+  <div class="reply-header">回复</div>
+
+  <!-- 过滤提示条 -->
+  <div class="filter-banner">
+    <svg class="filter-banner-icon" viewBox="0 0 24 24" fill="#1d9bf0">
+      <path d="M3.578 4.93L10.35 12.233c.07.076.14.155.208.235l.024.029c.49.567.768 1.284.768 2.045v5.458l1-.4V14.5c0-.76.278-1.478.768-2.045l.024-.029c.068-.08.138-.159.208-.235l6.772-7.303c.31-.334.08-.886-.378-.886H3.956c-.458 0-.688.552-.378.886zM22 5.05c0-.828-.672-1.5-1.5-1.5H3.5C2.672 3.55 2 4.222 2 5.05c0 .396.148.777.415 1.067l6.772 7.302c.047.05.093.103.138.157.28.33.438.75.438 1.194v5.73c0 .48.275.917.706 1.12l2 1c.67.335 1.449-.16 1.449-.9v-5.95c0-.444.157-.864.438-1.194.045-.054.09-.107.137-.157l6.772-7.302c.267-.29.415-.671.415-1.067z"/>
+    </svg>
+    <span class="filter-banner-text">已过滤 3 条垃圾评论</span>
+    <span class="filter-banner-sub">X-Cleaner 智能过滤</span>
+  </div>
+
+  <!-- 评论1 - 正常 -->
+  <div class="comment">
+    <div class="comment-top">
+      <div class="avatar avatar-green">李</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">李明</span>
+          <span class="comment-handle">@liming_dev</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">2小时</span>
+        </div>
+        <div class="comment-text">确实，升级后项目构建速度也快了不少，Vite 配合 Vue 3.5 简直绝配</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 24</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 3</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 8</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论2 - 垃圾评论（已隐藏） -->
+  <div class="comment spam">
+    <div class="comment-top">
+      <div class="avatar avatar-red">美</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">美美酱</span>
+          <span class="comment-handle">@meimei_889</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">1小时</span>
+        </div>
+        <div class="comment-text">主页有惊喜💦🔞 加薇 xxx8888 看片，日韩欧美应有尽有~</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论3 - 正常 -->
+  <div class="comment">
+    <div class="comment-top">
+      <div class="avatar avatar-orange">张</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">张伟</span>
+          <span class="comment-handle">@zhangwei_fe</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">1小时</span>
+        </div>
+        <div class="comment-text">请问从 Vue 3.4 升级有什么 breaking changes 吗？我们项目还在 3.4</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 5</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 1</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论4 - 垃圾评论（已隐藏） -->
+  <div class="comment spam">
+    <div class="comment-top">
+      <div class="avatar avatar-pink">甜</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">甜甜圈</span>
+          <span class="comment-handle">@sweet_qq2024</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">45分钟</span>
+        </div>
+        <div class="comment-text">t.me/xxx_videos 免费资源群，进群看更多🔞🔥 主页有惊喜</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论5 - 正常 -->
+  <div class="comment">
+    <div class="comment-top">
+      <div class="avatar avatar-teal">陈</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">陈思</span>
+          <span class="comment-handle">@chensi_code</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">30分钟</span>
+        </div>
+        <div class="comment-text">用了半年了，useTemplateRef 和 Deferred Teleport 真的太好用了，推荐</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 15</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 2</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 6</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评论6 - 垃圾评论（已隐藏） -->
+  <div class="comment spam">
+    <div class="comment-top">
+      <div class="avatar avatar-purple">快</div>
+      <div class="comment-body">
+        <div class="comment-meta">
+          <span class="comment-name">快乐小助手</span>
+          <span class="comment-handle">@happy_helper99</span>
+          <span class="comment-dot">·</span>
+          <span class="comment-time">15分钟</span>
+        </div>
+        <div class="comment-text">加薇看片 vx: kk7741 海量资源每日更新💦🔞🔞 主页有惊喜哦~</div>
+        <div class="comment-actions">
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.26-.9 4.42-2.51 6.01l-5.21 5.13c-.47.46-1.22.46-1.69 0l-5.21-5.13C5.51 15.54 4.751 13.36 4.751 11V10z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg></div> 0</div>
+          <div class="action-item"><div class="action-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path class="icon-svg" d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg></div> 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
