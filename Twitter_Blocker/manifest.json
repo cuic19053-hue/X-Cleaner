@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Twitter中文黄推净化器",
+  "version": "1.0",
+  "description": "自动隐藏推特网页端评论区的中文引流及黄推垃圾信息",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["*://*.twitter.com/*", "*://*.x.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
